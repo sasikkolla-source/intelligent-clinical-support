@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Clinical Support</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 62rem; margin: auto; padding: 1rem; background: #f3f7f8; color: #132a33; }
+  h1 { color: #0b5c6b; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem; }
+  label { display: grid; gap: .25rem; font-size: .9rem; }
+  input, button { font: inherit; padding: .5rem; border: 1px solid #9db8bf; border-radius: 4px; }
+  button { background: #0b5c6b; color: #fff; align-self: end; cursor: pointer; }
+  .wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { text-align: left; padding: .6rem; border-bottom: 1px solid #d5e3e6; }
+  .High { border-left: 6px solid #b3261e; }
+  .Medium { border-left: 6px solid #d18b00; }
+  .Low { border-left: 6px solid #2e7d4f; }
+  .error { color: #b3261e; }
+</style>
+</head>
+<body>
+  <h1>Intelligent Clinical Support</h1>
+  <p>Demonstration only. Not for real patient care.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post">
+    <label>Patient name <input name="name" required value="{{ form.name }}"></label>
+    {% for key, (label, low, high) in vitals.items() %}
+    <label>{{ label }}
+      <input type="number" step="0.1" name="{{ key }}" min="{{ low }}" max="{{ high }}" required value="{{ form[key] }}">
+    </label>
+    {% endfor %}
+    <label>Allergies (comma separated) <input name="allergies" value="{{ form.allergies }}"></label>
+    <label>Planned medicine <input name="medicine" value="{{ form.medicine }}"></label>
+    <button>Assess patient</button>
+  </form>
+
+  <h2>Patients by risk</h2>
+  <div class="wrap">
+  <table>
+    <tr><th>Name</th><th>Age</th><th>Risk</th><th>Alerts</th></tr>
+    {% for p in patients %}
+    <tr>
+      <td class="{{ p.risk }}">{{ p.name }}</td>
+      <td>{{ p.age|int }}</td>
+      <td>{{ p.risk }}</td>
+      <td>{% for level, msg in p.alerts %}{{ msg }} ({{ level }})<br>{% else %}No rule triggered{% endfor %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No patients yet. Fill in the form above to add one.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</body>
+</html>
